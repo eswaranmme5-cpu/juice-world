@@ -7,3 +7,8 @@ db.sqlite3
 staticfiles/
 media/
 .DS_Store
+.env
+db.sqlite3
+venv/
+__pycache__/
+*.pyc
