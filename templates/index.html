@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Juice World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@property --c{syntax:"<color>";inherits:true;initial-value:#ff8a1f}
+@property --c2{syntax:"<color>";inherits:true;initial-value:#c2410c}
+:root{--c:#ff8a1f;--c2:#c2410c;--ink:#1d1226;--mix:#ffffff;--hd:var(--c2);--glass:rgba(255,255,255,.55);
+ --paper:color-mix(in srgb,var(--c) 16%,var(--mix));
+ --disp:"Bagel Fat One","Trebuchet MS",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+ transition:--c .9s ease,--c2 .9s ease;box-sizing:border-box;
+ padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#fff4ee;--mix:#130d1b;--hd:var(--c);--glass:rgba(255,255,255,.08)}}
+:root[data-theme="dark"]{--ink:#fff4ee;--mix:#130d1b;--hd:var(--c);--glass:rgba(255,255,255,.08)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;overflow-x:hidden;transition:background .9s}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--paper);z-index:60}
+nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:14px 5vw;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--paper) 70%,transparent)}
+.logo{font-family:var(--disp);font-size:26px;color:var(--hd);display:flex;gap:8px;align-items:center;text-decoration:none}
+.logo i{display:inline-block;animation:spin 6s linear infinite;font-style:normal}
+nav .r{display:flex;gap:18px;align-items:center}
+nav a.l{color:var(--ink);text-decoration:none;font-weight:600}
+nav a.l:hover{color:var(--hd)}
+.cart{background:var(--c2);color:#fff;border:0;border-radius:99px;padding:9px 18px;font:800 15px var(--body);cursor:pointer}
+.cart b{display:inline-block;min-width:22px;background:#fff;color:var(--c2);border-radius:99px;margin-left:8px;padding:0 6px}
+.cart.pop{animation:pop .4s}
+:focus-visible{outline:3px solid var(--c2);outline-offset:3px}
+@media (max-width:640px){nav a.l{display:none}}
+
+/* hero */
+.hero{min-height:100svh;position:relative;display:grid;place-items:center;padding:110px 5vw 60px;overflow:hidden}
+.blob{position:absolute;width:70vmin;height:70vmin;background:var(--c);opacity:.35;filter:blur(10px);border-radius:42% 58% 63% 37%/45% 35% 65% 55%;animation:morph 9s ease-in-out infinite,spin 40s linear infinite;left:50%;top:50%;margin:-35vmin 0 0 -35vmin;transition:background .9s}
+.stage{position:relative;z-index:2;text-align:center;width:100%;max-width:1100px}
+h1{font:400 clamp(54px,13vw,170px)/.85 var(--disp);margin:0;color:var(--hd);letter-spacing:-.01em;text-shadow:0 6px 0 color-mix(in srgb,var(--c2) 35%,transparent)}
+h1 .w{display:block}
+h1 .ch{display:inline-block;animation:drop .9s cubic-bezier(.3,1.6,.5,1) backwards}
+h1 .ch.wob{animation:wob .7s ease}
+.sub{max-width:34ch;margin:22px auto 0;font-size:20px;font-weight:600}
+.glassbox{position:relative;width:min(300px,62vw);margin:-40px auto 0;z-index:-1}
+.glassbox svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 30px 30px color-mix(in srgb,var(--c2) 40%,transparent))}
+.lvl{transform:translateY(var(--lvl,380px));transition:transform 1.4s cubic-bezier(.5,1.2,.4,1)}
+.wave{animation:wave 3s linear infinite}
+.wave.b{animation-duration:5s;animation-direction:reverse;opacity:.55}
+.liq{fill:var(--c);transition:fill .9s}
+.bub{position:absolute;bottom:14%;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.7);animation:rise 3.5s ease-in infinite;opacity:0}
+.pick{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.pick button{display:flex;gap:8px;align-items:center;border:2px solid var(--c2);background:var(--glass);color:var(--ink);border-radius:99px;padding:9px 16px;font:800 15px var(--body);cursor:pointer;transition:.25s}
+.pick button:hover{transform:translateY(-3px) rotate(-2deg)}
+.pick button[aria-pressed="true"]{background:var(--c2);color:#fff;transform:scale(1.08)}
+.fr{position:absolute;z-index:1;font-size:clamp(34px,6vw,76px);will-change:transform;transition:transform .25s ease-out;pointer-events:none}
+.fr span{display:block;animation:float 5s ease-in-out infinite;animation-delay:var(--d)}
+
+.pick button{padding:7px 13px;font-size:14px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 30px}
+.tabs button{border:2px solid var(--c2);background:transparent;color:var(--ink);border-radius:99px;padding:9px 20px;font:800 15px var(--body);cursor:pointer;transition:.25s}
+.tabs button:hover{transform:translateY(-3px) rotate(-2deg)}
+.tabs button[aria-pressed="true"]{background:var(--c2);color:#fff}
+@keyframes pop2{from{opacity:0;transform:scale(.6) rotate(-6deg)}}
+.adm{background:transparent;color:var(--ink);border:2px solid var(--c2);border-radius:99px;padding:7px 16px;font:800 14px var(--body);cursor:pointer}
+.adm:hover{background:var(--c2);color:#fff}
+dialog#login{border:0;border-radius:32px;padding:32px;background:var(--paper);color:var(--ink);width:min(380px,90vw);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+dialog#login::backdrop{background:rgba(20,10,30,.6);backdrop-filter:blur(6px)}
+dialog#login[open]{animation:pop2 .4s cubic-bezier(.3,1.6,.5,1)}
+#login h3{font:400 30px var(--disp);color:var(--hd);margin:0 0 6px}
+#login input{width:100%;padding:13px 18px;border-radius:99px;border:2px solid var(--c2);background:var(--glass);color:var(--ink);font:600 16px var(--body);margin:14px 0 6px}
+#login .bt{display:flex;gap:8px;margin-top:10px}
+#login .bt button,.dbtn{border:0;border-radius:99px;padding:11px 20px;background:var(--c2);color:#fff;font:800 15px var(--body);cursor:pointer}
+#login .bt button.g,.dbtn.g{background:transparent;color:var(--ink);border:2px solid var(--c2)}
+#login .err{color:#d81b4a;font-weight:800;min-height:24px;margin:0}
+#login.bad{animation:shk .4s}
+@keyframes shk{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+#dash{position:fixed;inset:0;z-index:90;background:var(--paper);overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 5vw calc(40px + env(safe-area-inset-bottom,0px));visibility:hidden;transform:translateY(100%);transition:transform .6s cubic-bezier(.7,0,.2,1),visibility 0s .6s}
+#dash.on{visibility:visible;transform:none;transition:transform .6s cubic-bezier(.7,0,.2,1)}
+#dash .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;max-width:1100px;margin:0 auto 24px}
+#dash h2{margin:0;font-size:clamp(30px,5vw,52px)}
+#dash .wrap{max-width:1100px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.stat{background:color-mix(in srgb,var(--c) 22%,var(--paper));border-radius:26px;padding:20px}
+.stat b{display:block;font:400 38px/1.1 var(--disp);color:var(--hd)}
+#dash h3{font:400 26px var(--disp);margin:30px 0 12px;color:var(--hd)}
+.tw{overflow-x:auto}
+#dash table{width:100%;border-collapse:collapse;min-width:640px}
+#dash th,#dash td{text-align:left;padding:12px 10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+#dash th{font-weight:800}
+.bar{height:12px;border-radius:99px;background:var(--cc);width:0;transition:width 1s cubic-bezier(.3,1.2,.5,1)}
+.brow{display:grid;grid-template-columns:180px 1fr 40px;gap:12px;align-items:center;margin:8px 0}
+.ord{display:flex;justify-content:space-between;padding:10px 16px;border-radius:99px;background:var(--glass);margin:6px 0;animation:pop2 .4s backwards}
+[hidden]{display:none!important}
+/* cart dialog */
+dialog#cartd{border:0;border-radius:32px;padding:28px;background:var(--paper);color:var(--ink);width:min(460px,92vw);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+dialog#cartd::backdrop{background:rgba(20,10,30,.6);backdrop-filter:blur(6px)}
+dialog#cartd[open]{animation:pop2 .4s cubic-bezier(.3,1.6,.5,1)}
+#cartd h3{font:400 30px var(--disp);color:var(--hd);margin:0 0 12px}
+#cartd #cl{max-height:50vh;overflow:auto}
+.crow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.cq{display:flex;align-items:center;gap:8px}
+.cq button{width:28px;height:28px;border-radius:50%;border:2px solid var(--c2);background:transparent;color:var(--ink);font:800 16px var(--body);cursor:pointer;line-height:1}
+.cp{font-weight:800;min-width:56px;text-align:right}
+.ctot{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px;margin:16px 0}
+.ctot b{font:400 26px var(--disp);color:var(--hd)}
+#cartd .bt{display:flex;gap:8px;flex-wrap:wrap}
+#cartd .bt button{border:0;border-radius:99px;padding:11px 20px;background:var(--c2);color:#fff;font:800 15px var(--body);cursor:pointer}
+#cartd .bt button.g{background:transparent;color:var(--ink);border:2px solid var(--c2)}
+#cartd .done{text-align:center;font-size:18px;line-height:1.8}
+/* admin date filter + order cards */
+.fbar{max-width:1100px;margin:0 auto 10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.fbar label{font-weight:800;display:flex;gap:8px;align-items:center}
+.fbar input{padding:9px 14px;border-radius:99px;border:2px solid var(--c2);background:var(--glass);color:var(--ink);font:600 15px var(--body)}
+#dash h4{font:800 18px var(--body);margin:22px 0 4px;color:var(--hd)}
+.ordc{background:var(--glass);border-radius:22px;padding:14px 18px;margin:10px 0}
+.ordc .oh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800}
+.ordc .oi{display:flex;justify-content:space-between;padding:3px 0}
+.dview{border:2px solid var(--c2);background:transparent;color:var(--ink);border-radius:99px;padding:4px 12px;font:800 13px var(--body);cursor:pointer}
+.dview:hover{background:var(--c2);color:#fff}
+/* table setup dialog */
+dialog#tbld{border:0;border-radius:32px;padding:28px;background:var(--paper);color:var(--ink);width:min(420px,92vw);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+dialog#tbld::backdrop{background:rgba(20,10,30,.6);backdrop-filter:blur(6px)}
+dialog#tbld[open]{animation:pop2 .4s cubic-bezier(.3,1.6,.5,1)}
+#tbld h3{font:400 30px var(--disp);color:var(--hd);margin:0 0 6px}
+#tbld label{display:block;font-weight:800;margin:14px 0 6px}
+#tbld select,#tbld input{width:100%;padding:12px 16px;border-radius:16px;border:2px solid var(--c2);background:var(--glass);color:var(--ink);font:600 17px var(--body)}
+#tbld .err{color:#d81b4a;font-weight:800;min-height:1.3em;margin:10px 0 0}
+#tbld .bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#tbld .bt button{border:0;border-radius:99px;padding:11px 20px;background:var(--c2);color:#fff;font:800 15px var(--body);cursor:pointer}
+#tbld .bt button.g{background:transparent;color:var(--ink);border:2px solid var(--c2)}
+.cwarn{color:#d81b4a;font-weight:800}
+#cfor{font-weight:800;margin:0 0 8px}
+/* live tables board (admin) */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin:10px 0 18px}
+.tcard{border:2px solid transparent;border-radius:22px;padding:14px 10px;background:var(--glass);color:var(--ink);cursor:pointer;text-align:center;font:700 14px var(--body)}
+.tcard b{display:block;font:400 32px var(--disp)}
+.tcard.free{opacity:.7}
+.tcard.preparing{background:#f59e0b;color:#1d1226}
+.tcard.new{background:#d81b4a;color:#fff;animation:tpulse 1.2s ease-in-out infinite}
+@keyframes tpulse{50%{transform:scale(1.05);box-shadow:0 0 0 8px rgba(216,27,74,.25)}}
+.badge{border-radius:99px;padding:2px 12px;font-weight:800;font-size:13px}
+.s-new{background:#d81b4a;color:#fff}.s-preparing{background:#f59e0b;color:#1d1226}.s-served{background:#16a34a;color:#fff}
+.ordc.live{border-left:8px solid #d81b4a}.ordc.live.preparing{border-left-color:#f59e0b}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stbtn,.fbar select{border:2px solid var(--c2);background:transparent;color:var(--ink);border-radius:99px;padding:6px 16px;font:800 14px var(--body);cursor:pointer}
+.stbtn:hover{background:var(--c2);color:#fff}
+.fbar select{background:var(--glass);font-weight:600;font-size:15px}
+/* marquee */
+.mq{background:var(--c2);color:#fff;overflow:hidden;white-space:nowrap;padding:16px 0;transform:rotate(-1.5deg) scale(1.03);margin:-10px 0 40px;transition:background .9s}
+.mq div{display:inline-block;font:400 30px var(--disp);animation:mq 24s linear infinite}
+.mq span{margin:0 26px}
+/* sections */
+section{padding:70px 5vw;max-width:1250px;margin:0 auto}
+h2{font:400 clamp(36px,6vw,68px)/1 var(--disp);color:var(--hd);margin:0 0 12px}
+.lead{max-width:52ch;margin:0 0 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;perspective:900px}
+.card{--cc:#f90;background:color-mix(in srgb,var(--cc) 24%,var(--paper));border-radius:34px 34px 60px 34px;padding:26px;position:relative;transition:transform .2s,box-shadow .3s;transform:rotateX(var(--rx,0)) rotateY(var(--ry,0));box-shadow:0 18px 40px -18px var(--cc);overflow:hidden}
+.card::after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:var(--cc);opacity:.25;right:-60px;top:-60px;transition:transform .5s}
+.card:hover::after{transform:scale(2.6)}
+.card .em{font-size:84px;line-height:1;display:inline-block;transition:transform .4s cubic-bezier(.3,1.8,.5,1);position:relative;z-index:1}
+.card:hover .em{transform:rotate(18deg) scale(1.2) translateY(-8px)}
+.card h3{font:400 28px var(--disp);margin:12px 0 4px;position:relative;z-index:1}
+.card p{margin:0 0 18px;position:relative;z-index:1;font-size:15px}
+.card .row{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.card .pr{font:400 26px var(--disp)}
+.add{background:var(--ink);color:var(--mix);border:0;border-radius:99px;padding:10px 18px;font:800 14px var(--body);cursor:pointer;transition:transform .2s}
+.add:hover{transform:scale(1.08) rotate(-3deg)}.add:active{transform:scale(.92)}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0;position:relative}
+.step{padding:26px;border-left:4px dashed var(--c2)}
+.step b{font:400 54px var(--disp);color:var(--hd);display:block;line-height:1}
+.step:hover b{animation:wob .7s}
+/* foot */
+footer{background:var(--c2);color:#fff;text-align:center;padding:70px 5vw 50px;border-radius:60px 60px 0 0;margin-top:60px;transition:background .9s}
+footer h2{color:#fff}
+footer form{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+footer input{padding:14px 20px;border-radius:99px;border:0;min-width:240px;font:600 16px var(--body)}
+footer button{border:0;border-radius:99px;padding:14px 24px;background:#fff;color:var(--c2);font:800 16px var(--body);cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,120px);background:var(--ink);color:var(--mix);padding:12px 22px;border-radius:99px;font-weight:800;z-index:80;transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.toast.on{transform:translate(-50%,0)}
+.sp{position:fixed;z-index:70;pointer-events:none;font-size:26px;animation:fly .9s ease-out forwards}
+/* keyframes */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes morph{50%{border-radius:60% 40% 30% 70%/60% 30% 70% 40%}}
+@keyframes drop{from{transform:translateY(-120vh) rotate(-40deg);opacity:0}}
+@keyframes wob{30%{transform:translateY(-.2em) rotate(-8deg) scale(1.15)}60%{transform:translateY(.05em) rotate(5deg)}}
+@keyframes wave{to{transform:translateX(-300px)}}
+@keyframes rise{0%{transform:translateY(0) scale(.5);opacity:0}15%{opacity:1}100%{transform:translateY(-190px) scale(1.2);opacity:0}}
+@keyframes float{50%{transform:translateY(-22px) rotate(10deg)}}
+@keyframes mq{to{transform:translateX(-50%)}}
+@keyframes pop{40%{transform:scale(1.25)}}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<nav>
+ <a class="logo" href="#top"><i>🍹</i>Juice World</a>
+ <div class="r"><a class="l" href="#menu">Menu</a><a class="l" href="#how">How we press</a><button class="adm" id="tblbtn">Set table</button><button class="adm" id="admbtn">Admin</button><button class="cart" id="cart" aria-label="Cart">Cart <b id="n">0</b></button></div>
+</nav>
+
+<header class="hero" id="top">
+ <div class="blob"></div>
+ <div id="fruits"></div>
+ <div class="stage">
+  <h1 id="h1" aria-label="Juice World"><span class="w"></span><span class="w"></span></h1>
+  <p class="sub" id="tag">Cold-pressed in minutes. Bright enough to wake your whole day.</p>
+  <div class="glassbox">
+   <svg viewBox="0 0 300 400" aria-hidden="true">
+    <defs><clipPath id="gc"><path d="M50 40H250L222 358Q220 380 200 380H100Q80 380 78 358Z"/></clipPath></defs>
+    <g clip-path="url(#gc)"><g class="lvl" id="lvl">
+      <g class="wave b"><path class="liq" d="M0 22Q37 0 75 22T150 22T225 22T300 22T375 22T450 22T525 22T600 22V420H0Z"/></g>
+      <g class="wave"><path class="liq" d="M0 20Q37 40 75 20T150 20T225 20T300 20T375 20T450 20T525 20T600 20V420H0Z"/></g>
+    </g></g>
+    <path d="M50 40H250L222 358Q220 380 200 380H100Q80 380 78 358Z" fill="rgba(255,255,255,.12)" stroke="var(--ink)" stroke-opacity=".7" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M70 70L90 330" stroke="#fff" stroke-opacity=".6" stroke-width="8" stroke-linecap="round"/>
+    <path d="M190 -30L215 200" stroke="var(--c2)" stroke-width="12" stroke-linecap="round" style="transition:stroke .9s"/>
+   </svg>
+   <i class="bub" style="left:35%;animation-delay:0s"></i><i class="bub" style="left:50%;animation-delay:1.2s;width:7px;height:7px"></i><i class="bub" style="left:62%;animation-delay:2.2s"></i>
+  </div>
+  <div class="pick" id="pick" role="group" aria-label="Choose a flavor"></div>
+ </div>
+</header>
+
+<div class="mq" aria-hidden="true"><div id="mq"></div></div>
+
+<section id="menu">
+ <h2>Today's taps</h2>
+ <p class="lead">Fresh juices, chilled milks and thick shakes. Pick one and the whole world changes color.</p>
+ <div class="tabs" id="tabs" role="group" aria-label="Menu category"></div>
+ <div class="grid" id="grid"></div>
+</section>
+
+<section id="how">
+ <h2>From crate to cup</h2>
+ <p class="lead">Under five minutes, start to finish.</p>
+ <div class="steps">
+  <div class="step"><b>1</b><h3>Pick</h3>We choose fruit that morning, ripe not shiny.</div>
+  <div class="step"><b>2</b><h3>Press</h3>Slow cold-press keeps the sweetness and the fiber.</div>
+  <div class="step"><b>3</b><h3>Pour</h3>Straight into your glass. No added sugar, no water.</div>
+ </div>
+</section>
+
+<footer>
+ <h2>Get a free shot on your first visit</h2>
+ <p>Join the Juice World list for weekly flavors.</p>
+ <form id="f"><input type="email" required placeholder="you@email.com" aria-label="Email"><button>Join the list</button></form>
+</footer>
+<dialog id="login" aria-labelledby="lt">
+ <form id="lf"><h3 id="lt">Admin login</h3><label for="pw">Enter the admin password to see order and card details.</label>
+ <input id="pw" type="password" autocomplete="off" placeholder="Password"><p class="err" id="err" role="alert"></p>
+ <div class="bt"><button type="submit">Log in</button><button type="button" class="g" id="lc">Cancel</button></div></form>
+</dialog>
+<dialog id="tbld" aria-labelledby="tt">
+ <form id="tf">
+  <h3 id="tt">Set table number</h3>
+  <p>Staff only. Choose the table this tablet sits at.</p>
+  <label for="tsel">Table</label><select id="tsel"></select>
+  <label for="tpw">Staff password</label><input id="tpw" type="password" autocomplete="off">
+  <p class="err" id="terr" role="alert"></p>
+  <div class="bt"><button type="submit">Save</button><button type="button" class="g" id="tclear">Remove table</button><button type="button" class="g" id="tcancel">Cancel</button></div>
+ </form>
+</dialog>
+<dialog id="cartd" aria-labelledby="ct">
+ <h3 id="ct">Your cart</h3>
+ <p id="cfor"></p>
+ <p class="cwarn" id="cwarn" hidden>⚠ Table number is not set on this tablet. Please ask staff.</p>
+ <div id="cl"></div>
+ <div class="ctot" id="ctotbox"><span>Total</span><b id="ctotal">₹0</b></div>
+ <div class="bt"><button id="place">Place order</button><button class="g" id="cclear">Empty cart</button><button class="g" id="cclose">Close</button></div>
+</dialog>
+<div id="dash" role="dialog" aria-label="Admin dashboard" aria-hidden="true">
+ <div class="top"><h2>Admin dashboard</h2><div><button class="dbtn g" id="clr">Clear orders</button> <button class="dbtn" id="out">Log out</button></div></div>
+ <div class="fbar">
+  <label>From <input type="date" id="df"></label><label>To <input type="date" id="dt"></label>
+  <label>Table <select id="dtab"></select></label>
+  <button class="dbtn g" id="dtoday">Today</button><button class="dbtn g" id="dall">All dates</button>
+ </div>
+ <div class="wrap" id="dc"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// Number of tables in the hotel (comes from TABLE_COUNT in .env via Django)
+const TABLES={{ table_count }};
+const F=[
+ {n:"Sunburst Orange",c:"#ff8a1f",d:"#c2410c",e:["🍊","🍋","🍊","🧡","🍋","🍊"],t:"Sunshine, squeezed.",p:90,note:"Blood orange, lemon, ginger."},
+ {n:"Strawberry Riot",c:"#f0366b",d:"#9d174d",e:["🍓","🍒","🍓","🌸","🍒","🍓"],t:"Loud, sweet, a little wild.",p:100,note:"Strawberry, cherry, rose."},
+ {n:"Kiwi Cyclone",c:"#7bc62d",d:"#3f6212",e:["🥝","🍏","🥝","🍃","🍏","🥝"],t:"A green spin for your morning.",p:100,note:"Kiwi, apple, mint."},
+ {n:"Blue Moon Berry",c:"#6d5bff",d:"#3b2a9e",e:["🫐","🍇","🫐","🌙","🍇","🫐"],t:"Night-sky sweet, day-time bold.",p:110,note:"Blueberry, grape, lime."},
+ // ---- 8 more juices (c = main color, d = dark color, e = floating emojis, p = price in rupees) ----
+ {n:"Watermelon Wave",c:"#ff5a5f",d:"#b3202a",e:["🍉","🍉","💦","🍉","🍃","🍉"],t:"Cold, juicy, pure summer.",p:80,note:"Watermelon, mint, a squeeze of lime."},
+ {n:"Pineapple Punch",c:"#f7d117",d:"#8a6d00",e:["🍍","🍍","🌴","🍋","🍍","🍍"],t:"Tropical and a little tangy.",p:90,note:"Pineapple, lemon, black salt."},
+ {n:"Pomegranate Pop",c:"#c4163f",d:"#7a0a26",e:["🔴","🍒","❤️","🍓","🔴","🍒"],t:"Ruby seeds, bright finish.",p:120,note:"Pomegranate, beetroot, a hint of lime."},
+ {n:"Sweet Lime Spark",c:"#c9e265",d:"#5b6e0d",e:["🍋","🍋","✨","🍃","🍋","🍋"],t:"Mild, fresh and easy.",p:80,note:"Fresh mosambi with a pinch of salt."},
+ {n:"Guava Glow",c:"#ff9aa2",d:"#a8323e",e:["🍐","🌸","🍐","💗","🍐","🌸"],t:"Soft pink, super fragrant.",p:90,note:"Pink guava, chilli, black salt."},
+ {n:"Green Apple Zing",c:"#4cc38a",d:"#146c43",e:["🍏","🍏","🍃","🍋","🍏","🍃"],t:"Crisp, sour, wide awake.",p:100,note:"Green apple, cucumber, celery."},
+ {n:"Carrot Beet Boost",c:"#e8553a",d:"#8f2415",e:["🥕","🥕","🍠","🥕","🌱","🥕"],t:"Earthy, sweet, strong start.",p:90,note:"Carrot, beetroot, apple, ginger."},
+ {n:"Tender Coconut Cooler",c:"#7fd6c2",d:"#0f6b5c",e:["🥥","🌴","🥥","🌊","🥥","🌴"],t:"Straight from the palm.",p:70,note:"Tender coconut water and malai."},
+ {g:"milk",n:"Rose Milk",c:"#ff7eb6",d:"#b0245f",e:["🌹","🌸","🥛","🌷","💗","🌹"],t:"Pink, chilled and nostalgic.",p:60,note:"Rose syrup, cold milk, basil seeds."},
+ {g:"milk",n:"Badam Milk",c:"#e9b44c",d:"#8a5a12",e:["🥛","🌰","✨","🌼","🥛","🌰"],t:"Warm saffron comfort, served cold.",p:70,note:"Almonds, saffron, cardamom."},
+ {g:"shake",n:"Mango Shake",c:"#ffc21a",d:"#a16207",e:["🥭","🥭","🌴","🥭","🧡","🥭"],t:"Thick, golden, summer in a glass.",p:90,note:"Alphonso mango, milk, ice cream."},
+ {g:"shake",n:"Chocolate Shake",c:"#9a6340",d:"#4a2a1a",e:["🍫","🥛","🍫","☕","🍫","🥛"],t:"Deep, creamy and unapologetic.",p:100,note:"Dark cocoa, milk, vanilla ice cream."},
+ {g:"shake",n:"Banana Shake",c:"#f2d03b",d:"#7a6200",e:["🍌","🍌","🥛","🍌","🌴","🍌"],t:"Smooth, filling, naturally sweet.",p:80,note:"Banana, milk, honey, a pinch of nutmeg."},
+ {g:"shake",n:"Oreo Cookie Shake",c:"#7a7a8c",d:"#2f2f3a",e:["🍪","🥛","🍪","🖤","🍪","🥛"],t:"Crunchy bits in every sip.",p:110,note:"Oreo cookies, milk, vanilla ice cream."}
+];
+const $=s=>document.querySelector(s),root=document.documentElement;
+const pos=[[6,18],[84,14],[10,66],[86,60],[28,84],[70,86]];
+// hero title
+const ws=document.querySelectorAll("#h1 .w");let k=0;
+["JUICE","WORLD"].forEach((w,i)=>[...w].forEach(ch=>{const s=document.createElement("span");s.className="ch";s.textContent=ch;s.style.animationDelay=(k++*.08)+"s";ws[i].appendChild(s)}));
+// fruits
+const fw=$("#fruits");
+pos.forEach((p,i)=>{const d=document.createElement("div");d.className="fr";d.style.left=p[0]+"%";d.style.top=p[1]+"%";d.dataset.z=(i%3+1)*14;d.innerHTML='<span style="--d:'+(i*.6)+'s"></span>';fw.appendChild(d)});
+// pick + cards + marquee
+F.forEach((f,i)=>{
+ const b=document.createElement("button");b.innerHTML=f.e[0]+" "+f.n;b.onclick=ev=>set(i,ev);b.setAttribute("aria-pressed","false");$("#pick").appendChild(b);
+ const c=document.createElement("article");c.className="card";c.dataset.g=f.g||"juice";c.style.setProperty("--cc",f.c);
+ c.innerHTML='<div class="em">'+f.e[0]+'</div><h3>'+f.n+'</h3><p>'+f.note+'</p><div class="row"><span class="pr">₹'+f.p+'</span><button class="add">Add to cart</button></div>';
+ $("#grid").appendChild(c);
+ c.addEventListener("mousemove",e=>{const r=c.getBoundingClientRect();c.style.setProperty("--ry",((e.clientX-r.left)/r.width-.5)*14+"deg");c.style.setProperty("--rx",-((e.clientY-r.top)/r.height-.5)*14+"deg")});
+ c.addEventListener("mouseleave",()=>{c.style.setProperty("--rx","0deg");c.style.setProperty("--ry","0deg")});
+ c.querySelector(".add").onclick=e=>{addToCart(f.n);const ct=$("#cart");ct.classList.remove("pop");void ct.offsetWidth;ct.classList.add("pop");toast(f.n+" added");splash(e.clientX,e.clientY,f.e[0])};
+});
+[["all","All"],["juice","Juices"],["milk","Milk"],["shake","Shakes"]].forEach((g,i)=>{const b=document.createElement("button");b.textContent=g[1];b.setAttribute("aria-pressed",i===0);b.onclick=()=>{[...$("#tabs").children].forEach(x=>x.setAttribute("aria-pressed",x===b));document.querySelectorAll(".card").forEach(c=>{const show=g[0]==="all"||c.dataset.g===g[0];c.style.display=show?"":"none";if(show){c.style.animation="none";void c.offsetWidth;c.style.animation="pop2 .5s backwards"}})};$("#tabs").appendChild(b)});
+$("#mq").innerHTML=(F.map(f=>"<span>"+f.e[0]+" "+f.n+"</span>").join("")).repeat(4);
+let cur=-1,tt;const orders=[];
+// ---- TABLE SETUP: each tablet remembers its own table number (saved in this tablet's browser) ----
+const TKEY="jw_table";
+let TABLE=null;                                     // this tablet's table number, or null if not set yet
+try{const v=+localStorage.getItem(TKEY);if(v>=1&&v<=TABLES)TABLE=v}catch(_){}
+const tableOptions=Array.from({length:TABLES},(_,i)=>'<option>'+(i+1)+'</option>').join('');
+$("#tsel").innerHTML=tableOptions;
+$("#dtab").innerHTML='<option value="">All tables</option>'+tableOptions;
+function showTable(){$("#tblbtn").textContent=TABLE?"Table "+TABLE:"Set table";$("#cwarn").hidden=!!TABLE}
+showTable();
+// Changing a tablet's table needs the staff password, so customers can't switch tables.
+async function staffOk(){
+ try{await post("/api/admin/check",{password:$("#tpw").value});return true}
+ catch(_){$("#terr").textContent="Wrong staff password.";return false}}
+$("#tblbtn").onclick=()=>{$("#tpw").value="";$("#terr").textContent="";$("#tsel").value=TABLE||1;$("#tbld").showModal()};
+$("#tcancel").onclick=()=>$("#tbld").close();
+$("#tf").onsubmit=async e=>{e.preventDefault();
+ if(!await staffOk())return;
+ TABLE=+$("#tsel").value;try{localStorage.setItem(TKEY,TABLE)}catch(_){}
+ showTable();$("#tbld").close();toast("This tablet is now Table "+TABLE)};
+$("#tclear").onclick=async()=>{
+ if(!await staffOk())return;
+ TABLE=null;try{localStorage.removeItem(TKEY)}catch(_){}
+ showTable();$("#tbld").close();toast("Table removed from this tablet")};
+// ---- CART: lives in the browser until the customer presses "Place order" ----
+const cart={};                                     // { "Mango Shake": 2, ... }
+const cartCount=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+const syncCount=()=>{$("#n").textContent=cartCount()};   // number shown on the Cart button
+function addToCart(n){cart[n]=(cart[n]||0)+1;syncCount()}
+// Draws the cart popup. Pass the server reply as "done" to show the order confirmation instead.
+function renderCart(done){
+ const names=Object.keys(cart);let tot=0;
+ const empty=!names.length;$("#cfor").textContent=TABLE?"Ordering for Table "+TABLE:"";
+ $("#ctotbox").hidden=empty||!!done;$("#place").hidden=empty||!!done;$("#cclear").hidden=empty||!!done;
+ if(done){$("#cl").innerHTML='<p class="done">🎉 Order placed!<br>Table <b>'+done.table+'</b> · Order no. <b>'+done.order_no+'</b><br>Total ₹'+done.total+'</p>';return}
+ $("#cl").innerHTML=empty?'<p>Your cart is empty. Add a drink from the menu.</p>':names.map(n=>{
+  const f=F.find(x=>x.n===n),q=cart[n];tot+=q*f.p;
+  return '<div class="crow"><span>'+f.e[0]+' '+n+'</span><span class="cq"><button data-a="-" data-n="'+n+'" aria-label="Less">−</button><b>'+q+'</b><button data-a="+" data-n="'+n+'" aria-label="More">+</button></span><span class="cp">₹'+q*f.p+'</span></div>'}).join('');
+ $("#ctotal").textContent="₹"+tot;
+}
+$("#cart").onclick=()=>{renderCart();$("#cartd").showModal()};          // "View cart"
+$("#cclose").onclick=()=>$("#cartd").close();
+$("#cclear").onclick=()=>{for(const k in cart)delete cart[k];syncCount();renderCart()};
+// + and - buttons inside the cart (one listener for all rows)
+$("#cl").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const n=b.dataset.n;
+ cart[n]+=b.dataset.a==="+"?1:-1;if(cart[n]<=0)delete cart[n];if(cart[n]>20)cart[n]=20;syncCount();renderCart()});
+// "Place order": send the whole cart to Django in one request, then empty it
+$("#place").onclick=async()=>{
+ const items=Object.entries(cart).map(([name,qty])=>({name,qty}));if(!items.length)return;if(!TABLE){toast("Table not set. Please ask staff.");return}
+ const b=$("#place");b.disabled=true;
+ try{const r=await post("/api/orders",{items,table:TABLE});for(const k in cart)delete cart[k];syncCount();renderCart(r)}
+ catch(_){toast("Could not place order, try again")}
+ b.disabled=false};
+function set(i,ev){
+ if(i===cur)return;cur=i;const f=F[i];
+ root.style.setProperty("--c",f.c);root.style.setProperty("--c2",f.d);
+ $("#tag").textContent=f.t+" "+f.note;
+ document.querySelectorAll(".fr span").forEach((s,j)=>s.textContent=f.e[j]);
+ [...$("#pick").children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+ const l=$("#lvl");l.style.setProperty("--lvl","380px");
+ setTimeout(()=>l.style.setProperty("--lvl","95px"),350);
+ document.querySelectorAll("#h1 .ch").forEach((c,j)=>{c.classList.remove("wob");c.style.animationDelay=j*.05+"s";void c.offsetWidth;c.classList.add("wob")});
+ if(ev&&ev.clientX)splash(ev.clientX,ev.clientY,f.e[0]);
+}
+function splash(x,y,em){for(let i=0;i<8;i++){const s=document.createElement("span");s.className="sp";s.textContent=em;s.style.left=x+"px";s.style.top=y+"px";const a=i/8*6.283,r=60+Math.random()*60;s.style.setProperty("--x",Math.cos(a)*r+"px");s.style.setProperty("--y",Math.sin(a)*r+30+"px");s.style.setProperty("--r",(Math.random()*360)+"deg");document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1800)}
+// parallax
+addEventListener("mousemove",e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;document.querySelectorAll(".fr").forEach(f=>{const z=+f.dataset.z;f.style.transform="translate("+(-x*z*3)+"px,"+(-y*z*3)+"px)"});$(".blob").style.translate=x*40+"px "+y*40+"px"});
+addEventListener("scroll",()=>{const y=Math.min(scrollY,600);$(".glassbox").style.transform="translateY("+y*.12+"px) rotate("+y*.01+"deg)"},{passive:true});
+// Newsletter form: save the email in MySQL via Django.
+$("#f").onsubmit=async e=>{e.preventDefault();try{await post("/api/subscribe",{email:e.target.querySelector("input").value});toast("You're on the list!");e.target.reset()}catch(_){toast("Could not subscribe, try again")}};
+// admin
+const LG=$("#login"),D=$("#dash");
+// ---- Backend connection (Django) ----
+// csrf(): reads the "csrftoken" cookie Django set; every POST/DELETE must send it or Django rejects it.
+const csrf=()=>(document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)||[])[1]||"";
+// post(): sends JSON to the Django API (with the CSRF token) and returns the JSON reply; throws on any error status.
+async function post(url,body){const r=await fetch(url,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","X-CSRFToken":csrf()},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
+// ---- Dashboard: live tables board + date / table filters ----
+let dFrom="",dTo="",dTable="";                        // filters (empty = no limit)
+const dk=t=>t.toLocaleDateString("en-CA");           // local date as YYYY-MM-DD
+const money=n=>"₹"+n.toLocaleString("en-IN");
+const okey=o=>o.no||"r"+o.id;                         // rows from before order numbers existed count as one order each
+const ST={new:"New",preparing:"Preparing",served:"Served"};
+const tlabel=t=>t?"Table "+t:"No table";
+const hm=t=>t.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+const sumOf=l=>l.reduce((a,o)=>a+o.p*o.q,0);
+function renderDash(){
+ // ===== 1) LIVE BOARD: orders not served yet, grouped per order, oldest first =====
+ const og={};
+ orders.filter(o=>o.st!=="served").forEach(o=>{const k=okey(o);(og[k]=og[k]||{no:o.no,tb:o.tb,st:o.st,t:o.t,it:[]}).it.push(o)});
+ const open=Object.values(og).sort((a,b)=>a.t-b.t);
+ // one card per table: red = new order waiting, orange = being prepared, grey = nothing pending
+ const tcards=Array.from({length:TABLES},(_,i)=>{
+  const n=i+1,mine=open.filter(x=>x.tb===n);
+  const s=mine.some(x=>x.st==="new")?"new":mine.length?"preparing":"free";
+  const info=s==="free"?"Free":(s==="new"?"NEW · ":"Preparing · ")+mine.length+" order"+(mine.length>1?"s":"")+"<br>"+money(mine.reduce((a,x)=>a+sumOf(x.it),0));
+  return '<button class="tcard '+s+'" data-t="'+n+'"><b>T'+n+'</b>'+info+'</button>'}).join('');
+ const live=open.length?open.map(x=>'<div class="ordc live '+x.st+'"><div class="oh"><span>🍽️ '+tlabel(x.tb)+' · '+x.no+' · '+hm(x.t)+'</span><span class="badge s-'+x.st+'">'+ST[x.st]+'</span></div>'
+  +x.it.map(o=>'<div class="oi"><span>'+o.e+' '+o.n+' × '+o.q+'</span><span>'+money(o.p*o.q)+'</span></div>').join('')
+  +'<div class="acts">'+(x.st==="new"?'<button class="stbtn" data-no="'+x.no+'" data-s="preparing">Start preparing</button>':'')+'<button class="stbtn" data-no="'+x.no+'" data-s="served">Mark served</button></div></div>').join(''):'<p>No open orders. 🎉</p>';
+ // ===== 2) numbers for the chosen date range + table =====
+ const fo=orders.filter(o=>{const d=dk(o.t);return(!dFrom||d>=dFrom)&&(!dTo||d<=dTo)&&(!dTable||String(o.tb)===dTable)});
+ const tot=sumOf(fo),qty=fo.reduce((a,o)=>a+o.q,0),by={};
+ fo.forEach(o=>by[o.n]=(by[o.n]||0)+o.q);
+ const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0],mx=Math.max(1,...Object.values(by));
+ const nOrders=new Set(fo.map(okey)).size;
+ // ===== 3) day by day (all orders; "View" filters to that day) =====
+ const days={};
+ orders.forEach(o=>{const d=dk(o.t),x=days[d]||(days[d]={k:new Set(),q:0,r:0});x.k.add(okey(o));x.q+=o.q;x.r+=o.p*o.q});
+ const drows=Object.keys(days).sort().reverse().map(d=>'<tr><td><b>'+new Date(d+"T00:00").toLocaleDateString([],{weekday:"short",day:"numeric",month:"short",year:"numeric"})+'</b></td><td>'+days[d].k.size+'</td><td>'+days[d].q+'</td><td>'+money(days[d].r)+'</td><td><button class="dview" data-d="'+d+'">View</button></td></tr>').join('');
+ const daily=drows?'<div class="tw"><table><thead><tr><th>Date</th><th>Orders</th><th>Items</th><th>Revenue</th><th></th></tr></thead><tbody>'+drows+'</tbody></table></div>':'<p>No orders yet.</p>';
+ // ===== 4) menu table + bars =====
+ const rows=F.map(f=>{const q=by[f.n]||0;return '<tr><td>'+f.e[0]+' <b>'+f.n+'</b></td><td>'+(f.g||'juice')+'</td><td>'+f.note+'</td><td>₹'+f.p+'</td><td>'+q+'</td><td>₹'+q*f.p+'</td></tr>'}).join('');
+ const bars=F.map(f=>'<div class="brow" style="--cc:'+f.c+'"><span>'+f.e[0]+' '+f.n+'</span><div><div class="bar" data-w="'+((by[f.n]||0)/mx*100)+'"></div></div><b>'+(by[f.n]||0)+'</b></div>').join('');
+ // ===== 5) order log: orders grouped under date headings, newest first =====
+ const g={};fo.forEach(o=>{const k=okey(o);(g[k]=g[k]||{no:o.no,tb:o.tb,st:o.st,t:o.t,it:[]}).it.push(o)});
+ let last="",ol="";
+ Object.values(g).sort((a,b)=>b.t-a.t).forEach(x=>{
+  const d=dk(x.t);
+  if(d!==last){last=d;ol+='<h4>'+x.t.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long",year:"numeric"})+'</h4>'}
+  ol+='<div class="ordc"><div class="oh"><span>'+tlabel(x.tb)+' · '+(x.no?'Order '+x.no:'Order')+' · '+hm(x.t)+'</span><span class="badge s-'+x.st+'">'+ST[x.st]+'</span></div>'
+   +x.it.map(o=>'<div class="oi"><span>'+o.e+' '+o.n+' × '+o.q+'</span><span>'+money(o.p*o.q)+'</span></div>').join('')
+   +'<div class="oi"><b>Total</b><b>'+money(sumOf(x.it))+'</b></div></div>'});
+ if(!ol)ol='<p>No orders for this selection.</p>';
+ const range=(dFrom||dTo?(dFrom||"…")+' → '+(dTo||"…"):'All dates')+' · '+(dTable?'Table '+dTable:'All tables');
+ $("#dc").innerHTML='<h3>Live tables</h3><div class="tgrid">'+tcards+'</div><h3>Open orders ('+open.length+')</h3>'+live
+  +'<div class="stats"><div class="stat">Orders<b>'+nOrders+'</b></div><div class="stat">Items sold<b>'+qty+'</b></div><div class="stat">Revenue<b>'+money(tot)+'</b></div><div class="stat">Top seller<b>'+(top?top[0]:'None yet')+'</b></div><div class="stat">Open now<b>'+open.length+'</b></div></div>'
+  +'<p><b>Showing:</b> '+range+'</p><h3>Day by day</h3>'+daily+'<h3>Sales by drink</h3>'+bars+'<h3>Menu card details ('+F.length+' drinks)</h3><div class="tw"><table><thead><tr><th>Drink</th><th>Type</th><th>Ingredients</th><th>Price</th><th>Qty</th><th>Total</th></tr></thead><tbody>'+rows+'</tbody></table></div><h3 id="olog">Order log</h3>'+ol;
+ requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll("#dc .bar").forEach(b=>b.style.width=b.dataset.w+"%"),60));
+}
+// Filter controls
+const setRange=(f,t)=>{dFrom=f;dTo=t;$("#df").value=f;$("#dt").value=t;renderDash()};
+$("#df").onchange=e=>{dFrom=e.target.value;renderDash()};
+$("#dt").onchange=e=>{dTo=e.target.value;renderDash()};
+$("#dtab").onchange=e=>{dTable=e.target.value;renderDash()};
+$("#dtoday").onclick=()=>{const d=dk(new Date());setRange(d,d)};
+$("#dall").onclick=()=>{dTable="";$("#dtab").value="";setRange("","")};            // reset every filter
+// Clicks inside the dashboard: day "View", table card, and status buttons (one listener for all)
+$("#dc").addEventListener("click",async e=>{
+ const v=e.target.closest(".dview");if(v){setRange(v.dataset.d,v.dataset.d);return}
+ const c=e.target.closest(".tcard");   // clicking a table card filters the log to that table
+ if(c){dTable=c.dataset.t;$("#dtab").value=dTable;renderDash();$("#olog").scrollIntoView({behavior:"smooth"});return}
+ const s=e.target.closest(".stbtn");   // "Start preparing" / "Mark served"
+ if(s){try{await post("/api/admin/orders/status",{order_no:s.dataset.no,status:s.dataset.s});
+   orders.forEach(o=>{if(o.no===s.dataset.no)o.st=s.dataset.s});sig="";renderDash()}
+  catch(_){toast("Could not update the order")}}});
+// loadOrders(): fetch all orders from Django into the "orders" array. Returns true if anything changed.
+let poll=null,sig="";
+async function loadOrders(){
+ const r=await fetch("/api/admin/orders",{credentials:"same-origin"});if(!r.ok)throw 0;
+ const rows=await r.json(),s=JSON.stringify(rows),changed=s!==sig;sig=s;
+ orders.length=0;
+ rows.forEach(o=>{const f=F.find(x=>x.n===o.item_name);orders.push({id:o.id,no:o.order_no,n:o.item_name,p:+o.price,q:o.qty||1,tb:o.table_no,st:o.status,e:f?f.e[0]:"🥤",t:new Date(o.created_at)})});
+ return changed}
+// A short beep so staff notice new orders (the browser allows sound after the admin login click).
+let actx=null;
+function beep(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(actx.currentTime+.3)}catch(_){}}
+// Every 5 seconds while the dashboard is open: look for new orders and redraw only if something changed.
+async function refreshLive(){
+ const known=new Set(orders.map(okey));
+ try{const changed=await loadOrders();if(!changed)return;
+  const fresh=[...new Set(orders.filter(o=>!known.has(okey(o))).map(o=>o.tb))];
+  if(fresh.length){beep();toast("🔔 New order: Table "+fresh.join(", "))}
+  renderDash()}catch(_){}}
+async function openDash(){
+ try{await loadOrders()}catch(_){toast("Could not load orders")}
+ renderDash();D.classList.add("on");D.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
+ clearInterval(poll);poll=setInterval(refreshLive,5000)}
+function closeDash(){clearInterval(poll);D.classList.remove("on");D.setAttribute("aria-hidden","true");document.body.style.overflow=""}
+$("#admbtn").onclick=()=>{$("#pw").value="";$("#err").textContent="";LG.showModal();$("#pw").focus()};
+$("#lc").onclick=()=>LG.close();
+// Admin login form: send the password to Django; on success open the dashboard, otherwise show the error.
+$("#lf").onsubmit=async e=>{e.preventDefault();try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(_){}let ok=false;try{await post("/api/admin/login",{password:$("#pw").value});ok=true}catch(_){}if(ok){LG.close();openDash()}else{$("#err").textContent="Wrong password. Try again.";LG.classList.remove("bad");void LG.offsetWidth;LG.classList.add("bad")}};
+// Log out: tell Django to end the session, then close the dashboard.
+$("#out").onclick=()=>{post("/api/admin/logout",{}).catch(()=>{});closeDash()};
+// "Clear orders": DELETE all orders in MySQL, then reset the cart counter and redraw.
+$("#clr").onclick=async()=>{if(!confirm("Delete ALL orders from the database?"))return;try{await fetch("/api/admin/orders",{method:"DELETE",credentials:"same-origin",headers:{"X-CSRFToken":csrf()}})}catch(_){}orders.length=0;renderDash()};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&D.classList.contains("on"))closeDash()});
+set(0);
+let auto=setInterval(()=>{if(scrollY<300&&!document.hidden)set((cur+1)%F.length)},6000);
+$("#pick").addEventListener("click",()=>clearInterval(auto));
+</script>
+</body>
+</html>
