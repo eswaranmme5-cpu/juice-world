@@ -19,8 +19,11 @@ SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-only-insecure-key")
 DEBUG = os.getenv("DJANGO_DEBUG", "1") == "1"
 
 # Hostnames allowed to serve the site, e.g. "localhost,127.0.0.1,mysite.com".
-ALLOWED_HOSTS = [h.strip() for h in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1"    ".onrender.com",).split(",")]
-
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    "juice-world.onrender.com",
+]
 # The password typed into the page's "Admin" button (set in .env, default ezzz).
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 
@@ -41,14 +44,13 @@ INSTALLED_APPS = [
 # Middleware = code that runs on every request/response, top to bottom.
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "django.contrib.sessions.middleware.SessionMiddleware",    # loads/saves the session cookie
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
-    "django.middleware.csrf.CsrfViewMiddleware",               # blocks POST/DELETE without a valid CSRF token
+    "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
-    "django.middleware.clickjacking.XFrameOptionsMiddleware",  # stops other sites framing ours
-    "django.middleware.security.SecurityMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
 
@@ -103,3 +105,4 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+DEBUG = False
