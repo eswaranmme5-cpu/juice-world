@@ -19,7 +19,7 @@ SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-only-insecure-key")
 DEBUG = os.getenv("DJANGO_DEBUG", "1") == "1"
 
 # Hostnames allowed to serve the site, e.g. "localhost,127.0.0.1,mysite.com".
-ALLOWED_HOSTS = [h.strip() for h in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")]
+ALLOWED_HOSTS = [h.strip() for h in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1"    ".onrender.com",).split(",")]
 
 # The password typed into the page's "Admin" button (set in .env, default ezzz).
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
@@ -47,7 +47,10 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",  # stops other sites framing ours
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
 ]
+
 
 # Which file lists the URLs (see config/urls.py).
 ROOT_URLCONF = "config.urls"
@@ -95,3 +98,8 @@ STATIC_URL = "static/"
 SESSION_COOKIE_AGE = 2 * 60 * 60   # admin login lasts 2 hours
 SESSION_COOKIE_HTTPONLY = True     # JavaScript cannot read the session cookie (safer)
 CSRF_COOKIE_HTTPONLY = False       # must stay False: our page's JS reads the CSRF token from this cookie
+CSRF_TRUSTED_ORIGINS = [
+    "https://*.onrender.com",
+]
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
